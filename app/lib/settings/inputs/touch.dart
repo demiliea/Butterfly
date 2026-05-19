@@ -61,6 +61,25 @@ class TouchInputSettings extends StatelessWidget {
                                 .read<SettingsCubit>()
                                 .changeMoveOnGesture(value),
                           ),
+                          SwitchListTile(
+                            value: state.moveSelectionOnGesture,
+                            title: Text(
+                              AppLocalizations.of(
+                                context,
+                              ).moveSelectionOnGesture,
+                            ),
+                            subtitle: Text(
+                              AppLocalizations.of(
+                                context,
+                              ).moveSelectionOnGestureDescription,
+                            ),
+                            secondary: const PhosphorIcon(
+                              PhosphorIconsLight.selection,
+                            ),
+                            onChanged: (value) => context
+                                .read<SettingsCubit>()
+                                .changeMoveSelectionOnGesture(value),
+                          ),
                         ],
                       ),
                     ),

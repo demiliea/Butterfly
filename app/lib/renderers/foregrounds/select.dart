@@ -71,6 +71,11 @@ class RectSelectionForegroundManager {
     _currentPosition = position;
   }
 
+  void applyMoveDelta(Offset globalDelta) {
+    final current = _currentPosition ?? _selection.center;
+    updateCurrentPosition(current + globalDelta);
+  }
+
   void updateCursor(double scale, double sensitivity) {
     if (_currentPosition == null) return;
     _corner = getCornerHit(_currentPosition!, scale, sensitivity);

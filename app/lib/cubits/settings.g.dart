@@ -233,6 +233,7 @@ _ButterflySettings _$ButterflySettingsFromJson(Map json) => _ButterflySettings(
       ) ??
       RenderResolution.normal,
   moveOnGesture: json['moveOnGesture'] as bool? ?? true,
+  moveSelectionOnGesture: json['moveSelectionOnGesture'] as bool? ?? true,
   swamps:
       (json['swamps'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
@@ -308,6 +309,7 @@ Map<String, dynamic> _$ButterflySettingsToJson(
       _$OptionsPanelPositionEnumMap[instance.optionsPanelPosition]!,
   'renderResolution': _$RenderResolutionEnumMap[instance.renderResolution]!,
   'moveOnGesture': instance.moveOnGesture,
+  'moveSelectionOnGesture': instance.moveSelectionOnGesture,
   'swamps': instance.swamps,
   'selectedPalette': instance.selectedPalette?.toJson(),
   'showVerboseLogs': instance.showVerboseLogs,

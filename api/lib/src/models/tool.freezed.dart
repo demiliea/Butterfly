@@ -262,12 +262,13 @@ as SelectMode,
 @JsonSerializable()
 
 class HandTool extends Tool {
-   HandTool({this.name = '', this.displayIcon = '', @IdJsonConverter() this.id, final  String? $type}): $type = $type ?? 'hand',super._();
+   HandTool({this.name = '', this.displayIcon = '', @IdJsonConverter() this.id, this.moveSelection = true, final  String? $type}): $type = $type ?? 'hand',super._();
   factory HandTool.fromJson(Map<String, dynamic> json) => _$HandToolFromJson(json);
 
 @override@JsonKey() final  String name;
 @override@JsonKey() final  String displayIcon;
 @override@IdJsonConverter() final  String? id;
+@JsonKey() final  bool moveSelection;
 
 @JsonKey(name: 'type')
 final String $type;
@@ -288,7 +289,7 @@ Map<String, dynamic> toJson() {
 
 @override
 String toString() {
-  return 'Tool.hand(name: $name, displayIcon: $displayIcon, id: $id)';
+  return 'Tool.hand(name: $name, displayIcon: $displayIcon, id: $id, moveSelection: $moveSelection)';
 }
 
 
@@ -299,7 +300,7 @@ abstract mixin class $HandToolCopyWith<$Res> implements $ToolCopyWith<$Res> {
   factory $HandToolCopyWith(HandTool value, $Res Function(HandTool) _then) = _$HandToolCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String displayIcon,@IdJsonConverter() String? id
+ String name, String displayIcon,@IdJsonConverter() String? id, bool moveSelection
 });
 
 
@@ -316,12 +317,13 @@ class _$HandToolCopyWithImpl<$Res>
 
 /// Create a copy of Tool
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? displayIcon = null,Object? id = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? displayIcon = null,Object? id = freezed,Object? moveSelection = null,}) {
   return _then(HandTool(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,displayIcon: null == displayIcon ? _self.displayIcon : displayIcon // ignore: cast_nullable_to_non_nullable
 as String,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,moveSelection: null == moveSelection ? _self.moveSelection : moveSelection // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

@@ -85,6 +85,41 @@ class SelectHandler extends Handler<SelectTool> {
     return changed;
   }
 
+  bool get hasActiveSelection =>
+      _selected.isNotEmpty && getSelectionRect() != null;
+
+  void startRemoteMove(EventContext context, Offset globalPos) {
+    if (!hasActiveSelection || _selectionManager.isTransforming) return;
+    transform(context.getDocumentBloc(), null, position: globalPos);
+    context.refreshForegrounds();
+  }
+
+  void updateRemoteMove(EventContext context, Offset globalPos) {
+    if (!_selectionManager.isTransforming) return;
+    _selectionManager.updateCurrentPosition(globalPos);
+    context.refreshForegrounds();
+  }
+
+  void moveSelectionByGlobalDelta(EventContext context, Offset globalDelta) {
+    if (!hasActiveSelection) return;
+    if (!_selectionManager.isTransforming) {
+      startRemoteMove(context, _selectionManager.selection.center);
+    }
+    _selectionManager.applyMoveDelta(globalDelta);
+    context.refreshForegrounds();
+  }
+
+  void endRemoteMove(EventContext context) {
+    if (!_selectionManager.isTransforming) return;
+    final transformed = _submitTransform(context.getDocumentBloc());
+    if (transformed != null) {
+      _selected.clear();
+      _selected.addAll(transformed);
+      _updateSelectionRect();
+      context.refreshForegrounds();
+    }
+  }
+
   Rect? getSelectionRect() {
     Rect? rect;
     for (final element in _selected) {
