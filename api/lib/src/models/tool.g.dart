@@ -34,6 +34,7 @@ HandTool _$HandToolFromJson(Map json) => HandTool(
   name: json['name'] as String? ?? '',
   displayIcon: json['displayIcon'] as String? ?? '',
   id: const IdJsonConverter().fromJson(json['id'] as String?),
+  moveSelection: json['moveSelection'] as bool? ?? true,
   $type: json['type'] as String?,
 );
 
@@ -41,6 +42,7 @@ Map<String, dynamic> _$HandToolToJson(HandTool instance) => <String, dynamic>{
   'name': instance.name,
   'displayIcon': instance.displayIcon,
   'id': const IdJsonConverter().toJson(instance.id),
+  'moveSelection': instance.moveSelection,
   'type': instance.$type,
 };
 

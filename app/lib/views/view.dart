@@ -7,6 +7,7 @@ import 'package:butterfly/cubits/current_index.dart';
 import 'package:butterfly/cubits/settings.dart';
 import 'package:butterfly/cubits/transform.dart';
 import 'package:butterfly/handlers/handler.dart';
+import 'package:butterfly/helpers/selection_move.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -416,12 +417,21 @@ class _MainViewViewportState extends State<MainViewViewport>
         return;
       }
       if (event.pointer == currentIndexState.pointers.first) {
+        final settings = context.read<SettingsCubit>().state;
+        final eventContext = getEventContext();
         final transform = context.read<TransformCubit>().state;
-        cubit.move(
-          -event.delta / transform.size,
-          currentArea: state.currentArea,
-        );
-        if (!context.read<SettingsCubit>().state.hasFlag('smoothNavigation')) {
+        final globalDelta = -event.delta / transform.size;
+        if (shouldGestureMoveSelection(settings, cubit)) {
+          cubit
+              .fetchHandler<SelectHandler>(disableTemporary: true)
+              ?.moveSelectionByGlobalDelta(eventContext, globalDelta);
+        } else {
+          cubit.move(
+            globalDelta,
+            currentArea: state.currentArea,
+          );
+        }
+        if (!settings.hasFlag('smoothNavigation')) {
           delayBake();
         }
       }
@@ -442,6 +452,14 @@ class _MainViewViewportState extends State<MainViewViewport>
     cubit.updateLastPosition(event.localPosition);
     if (_isScalingDisabled ?? true) {
       await getHandler().onPointerUp(event, getEventContext());
+    }
+    if (cubit.state.pointers.length == 2) {
+      final settings = context.read<SettingsCubit>().state;
+      if (shouldGestureMoveSelection(settings, cubit)) {
+        cubit
+            .fetchHandler<SelectHandler>(disableTemporary: true)
+            ?.endRemoteMove(getEventContext());
+      }
     }
     cubit.removePointer(event.pointer);
     _pointerKinds.remove(event.pointer);
@@ -716,16 +734,30 @@ class _MainViewViewportState extends State<MainViewViewport>
                                         .state
                                         .gestureSensitivity;
                                     if (details.scale == 1) {
-                                      cubit.move(
-                                        -details.focalPointDelta /
-                                            sensitivity /
-                                            cubit
-                                                .state
-                                                .transformCubit
-                                                .state
-                                                .size,
-                                        currentArea: state.currentArea,
-                                      );
+                                      final eventContext = getEventContext();
+                                      final globalDelta =
+                                          -details.focalPointDelta /
+                                          sensitivity /
+                                          cubit
+                                              .state
+                                              .transformCubit
+                                              .state
+                                              .size;
+                                      if (shouldHandMoveSelection(cubit)) {
+                                        cubit
+                                            .fetchHandler<SelectHandler>(
+                                              disableTemporary: true,
+                                            )
+                                            ?.moveSelectionByGlobalDelta(
+                                              eventContext,
+                                              globalDelta,
+                                            );
+                                      } else {
+                                        cubit.move(
+                                          globalDelta,
+                                          currentArea: state.currentArea,
+                                        );
+                                      }
                                     } else {
                                       cubit.zoom(
                                         current / sensitivity + 1,
@@ -743,9 +775,19 @@ class _MainViewViewportState extends State<MainViewViewport>
                                         getEventContext(),
                                       ),
                                   onScaleEnd: (details) {
+                                    final eventContext = getEventContext();
+                                    final cubit = context
+                                        .read<CurrentIndexCubit>();
+                                    if (cubit.getHandler() is HandHandler) {
+                                      cubit
+                                          .fetchHandler<SelectHandler>(
+                                            disableTemporary: true,
+                                          )
+                                          ?.endRemoteMove(eventContext);
+                                    }
                                     getHandler().onScaleEnd(
                                       details,
-                                      getEventContext(),
+                                      eventContext,
                                     );
                                     if (!(_isScalingDisabled ?? true)) {
                                       final settings = context

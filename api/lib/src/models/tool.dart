@@ -55,6 +55,7 @@ sealed class Tool with _$Tool {
     @Default('') String name,
     @Default('') String displayIcon,
     @IdJsonConverter() String? id,
+    @Default(true) bool moveSelection,
   }) = HandTool;
 
   factory Tool.import({
